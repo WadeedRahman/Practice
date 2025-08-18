@@ -5,14 +5,24 @@ export default function About() {
 
       <section className="max-w-3xl mx-auto mb-10">
         <h2 className="text-2xl font-semibold mb-3 text-gray-900">Navryt is built on two principles</h2>
-        
-        <p className="text-lg leading-relaxed text-gray-700">
-          <span className="block mb-1 font-medium">The "You" Mindset — your uniqueness is your edge.</span>
-          <span className="block font-medium">Trust the Process — consistent effort beats shortcuts.</span>
-        </p>
+
+        <ul className="mt-4 space-y-2 text-gray-700 list-disc list-inside">
+          <li>
+            <a href="#you-mindset" className="text-blue-700 hover:underline font-medium">
+              The "You" Mindset
+            </a>{" "}
+            — your uniqueness is your edge.
+          </li>
+          <li>
+            <a href="#trust-process" className="text-blue-700 hover:underline font-medium">
+              Trust the Process
+            </a>{" "}
+            — consistent effort beats shortcuts.
+          </li>
+        </ul>
 
         <p className="text-lg leading-relaxed text-gray-700 mt-4">
-          These principles guide your career journey. They help you craft answers that are unmistakably 
+          These principles guide your career journey. They help you craft answers that are unmistakably
           <span className="font-semibold"> yours</span>, and move forward with steady confidence.
         </p>
       </section>
@@ -51,8 +61,5 @@ export default function About() {
         </div>
       </div>
     </div>
-  )
-}
-
   )
 }
