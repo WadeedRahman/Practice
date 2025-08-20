@@ -1,4 +1,4 @@
-(function () {
+(function(){
   function initSupabase() {
     const url = window.SUPABASE_URL;
     const key = window.SUPABASE_ANON_KEY;
@@ -55,7 +55,6 @@
     getSession,
     onAuthChange,
     signOut,
-    renderNavbarAuthState,
+    renderNavbarAuthState
   };
 })();
-
