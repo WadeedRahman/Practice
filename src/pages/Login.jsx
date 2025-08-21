@@ -3,6 +3,18 @@ import { useState } from 'react'
 export default function Login() {
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
+    const navigate = useNavigate()
+
+  useEffect(() => {
+    const { initSupabase } = window.AppAuth || {}
+    if (!initSupabase) return
+    const supabase = initSupabase()
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) {
+        navigate('/welcome', { replace: true })
+      }
+    })
+  }, [navigate])
 
   const handleSubmit = async (e) => {
     e.preventDefault()
