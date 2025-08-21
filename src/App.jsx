@@ -3,6 +3,8 @@ import NavBar from './components/NavBar.jsx'
 import Home from './pages/Home.jsx'
 import About from './pages/About.jsx'
 import Login from './pages/Login.jsx'
+import Welcome from './pages/Welcome.jsx'
+import ProtectedRoute from './components/ProtectedRoute.jsx'
 
 export default function App() {
   return (
