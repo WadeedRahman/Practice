@@ -22,6 +22,8 @@
       await supabase.auth.exchangeCodeForSession(window.location.href);
       const { data } = await supabase.auth.getSession();
       if (data.session) {
+        const { id, email } = data.session.user;
+        await supabase.from('profiles').upsert({ id, email });
         window.location.replace('/');
       }
     })();
