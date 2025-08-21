@@ -1,12 +1,19 @@
 (async () => {
-  if (!window.location.hash.includes('access_token') && !window.location.hash.includes('code')) return;
+  const params = new URLSearchParams(window.location.hash.slice(1));
+  const access_token = params.get('access_token');
+  const refresh_token = params.get('refresh_token');
+  if (!access_token || !refresh_token) return;
+
   const { initSupabase } = window.AppAuth;
   const supabase = initSupabase();
-  await supabase.auth.exchangeCodeForSession(window.location.href);
-  const { data } = await supabase.auth.getSession();
-  if (data.session) {
-    const { id, email } = data.session.user;
-    await supabase.from('profiles').upsert({ id, email });
-    window.location.replace('/welcome');
+
+  const { data, error } = await supabase.auth.setSession({ access_token, refresh_token });
+  if (error || !data.user) {
+    console.error('Failed to set session', error);
+    return;
   }
+
+  const { id, email } = data.user;
+  await supabase.from('profiles').upsert({ id, email });
+  window.location.replace('/welcome');
 })();
