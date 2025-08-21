@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 
 export default function ProtectedRoute({ children }) {
@@ -22,12 +23,3 @@ export default function ProtectedRoute({ children }) {
       navigate('/login')
     }
   }, [navigate])
-
-  if (checking) return null
-
-  if (!session) {
-    return <Navigate to="/login" replace />
-  }
-
-  return children
-}
