@@ -4,7 +4,7 @@ import { useNavigate } from 'react-router-dom'
 export default function Login() {
   const [message, setMessage] = useState('')
   const [isError, setIsError] = useState(false)
-    const navigate = useNavigate()
+  const navigate = useNavigate()
 
   useEffect(() => {
     const { initSupabase } = window.AppAuth || {}
