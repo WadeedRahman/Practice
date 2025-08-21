@@ -1,9 +1,9 @@
-import { useEffect, useState } from 'react'
-import { Navigate } from 'react-router-dom'
+import { Navigate, useNavigate } from 'react-router-dom'
 
 export default function ProtectedRoute({ children }) {
   const [session, setSession] = useState(null)
   const [checking, setChecking] = useState(true)
+  const navigate = useNavigate()
 
   useEffect(() => {
     const { initSupabase } = window.AppAuth || {}
@@ -11,12 +11,17 @@ export default function ProtectedRoute({ children }) {
       setChecking(false)
       return
     }
-    const supabase = initSupabase()
-    supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session)
+    try {
+      const supabase = initSupabase()
+      supabase.auth.getSession().then(({ data }) => {
+        setSession(data.session)
+        setChecking(false)
+      })
+    } catch (error) {
       setChecking(false)
-    })
-  }, [])
+      navigate('/login')
+    }
+  }, [navigate])
 
   if (checking) return null
 
