@@ -27,7 +27,7 @@
     if (!slot) return;
     const session = await getSession(supabase);
     if (!session) {
-      slot.innerHTML = '<a href="/login.html" class="text-gray-700 hover:text-blue-600">Sign in</a>';
+      slot.innerHTML = '<a href="/login" class="text-gray-700 hover:text-blue-600">Sign in</a>';
       return;
     }
     const email = session.user.email || '';
