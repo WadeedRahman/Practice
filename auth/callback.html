@@ -7,7 +7,7 @@
 <body class="p-6">
   <main class="max-w-sm mx-auto text-center">
     <p>Signing you in…</p>
-    <p><a href="/">Continue</a></p>
+   <p><a href="/welcome">Continue</a></p>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
@@ -24,7 +24,7 @@
       if (data.session) {
         const { id, email } = data.session.user;
         await supabase.from('profiles').upsert({ id, email });
-        window.location.replace('/');
+        window.location.replace('/welcome');
       }
     })();
   </script>
