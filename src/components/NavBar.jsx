@@ -2,11 +2,16 @@ import { useEffect } from 'react';
 
 const NavBar = () => {
   useEffect(() => {
-    const { initSupabase, renderNavbarAuthState, onAuthChange } = window.AppAuth || {};
-    if (!initSupabase) return;
-    const supabase = initSupabase();
-    renderNavbarAuthState(supabase);
-    onAuthChange(supabase, () => renderNavbarAuthState(supabase));
+    try {
+      const { initSupabase, renderNavbarAuthState, onAuthChange } =
+        window.AppAuth || {};
+      if (!initSupabase) return;
+      const supabase = initSupabase();
+      renderNavbarAuthState(supabase);
+      onAuthChange?.(supabase, () => renderNavbarAuthState(supabase));
+    } catch (err) {
+      console.warn('Skipping auth controls:', err);
+    }
   }, []);
 
   return (
