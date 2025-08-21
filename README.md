@@ -29,6 +29,6 @@ Publish directory: dist
 
 ### Testing the flow
 
-1. Visit `/login.html` and request a sign-in link.
+1. Visit `/login` and request a sign-in link.
 2. Click the link in the email to land on `/auth/callback.html`.
 3. You should be redirected to `/` and the navbar should show your email with a “Sign out” option.
