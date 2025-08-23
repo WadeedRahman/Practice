@@ -1,28 +1,12 @@
 import { useState } from "react"
 import { initSupabase } from "../lib/auth"
+import { VITE_BASE_URL } from "../lib/env"
 
 export default function Login() {
   const [message, setMessage] = useState("")
   const [isError, setIsError] = useState(false)
   const supabase = initSupabase()
-
-  const getBaseUrl = () => {
-    const envUrl = import.meta.env.VITE_BASE_URL
-    const origin = window.location.origin
-    const rawUrl = envUrl || origin
-    const sanitized = rawUrl.replace(/[#/]+$/, "")
-
-    if (import.meta.env.PROD && sanitized !== "https://www.navryt.com") {
-      console.warn(
-        `VITE_BASE_URL is '${rawUrl}', expected 'https://www.navryt.com'. Falling back to '${origin}'`,
-      )
-      return origin
-    }
-
-    return sanitized
-  }
-
-  const base_URL = getBaseUrl()
+  const base_URL = VITE_BASE_URL
   
   const handleSubmit = async (e) => {
     e.preventDefault()
