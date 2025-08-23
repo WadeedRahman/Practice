@@ -1,10 +1,9 @@
 import { useEffect } from 'react';
-import { initSupabase, renderNavbarAuthState, onAuthChange } from '../lib/auth';
+import supabase, { renderNavbarAuthState, onAuthChange } from '../lib/auth';
 
 const NavBar = () => {
   useEffect(() => {
     try {
-      const supabase = initSupabase();
       renderNavbarAuthState(supabase);
       onAuthChange?.(supabase, () => renderNavbarAuthState(supabase));
     } catch (err) {
