@@ -6,7 +6,6 @@ export default function ProtectedRoute({ children }) {
   const [checking, setChecking] = useState(true)
 
   useEffect(() => {
-    const supabase = initSupabase()
     supabase.auth.getSession().then(({ data, error }) => {
       if (error) {
         setSession(null)
