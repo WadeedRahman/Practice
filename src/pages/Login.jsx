@@ -1,11 +1,10 @@
 import { useState } from "react"
-import { initSupabase } from "../lib/auth"
+import supabase from "../lib/auth"
 import { VITE_BASE_URL } from "../lib/env"
 
 export default function Login() {
   const [message, setMessage] = useState("")
   const [isError, setIsError] = useState(false)
-  const supabase = initSupabase()
   const base_URL = VITE_BASE_URL
   
   const handleSubmit = async (e) => {
