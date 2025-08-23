@@ -5,7 +5,6 @@ import { VITE_BASE_URL } from "../lib/env"
 export default function Login() {
   const [message, setMessage] = useState("")
   const [isError, setIsError] = useState(false)
-  const base_URL = VITE_BASE_URL
   
   const handleSubmit = async (e) => {
     e.preventDefault()
@@ -15,9 +14,11 @@ export default function Login() {
     const formData = new FormData(e.currentTarget)
     const email = formData.get("email")
 
+    const redirectTo = new URL("/auth/callback", VITE_BASE_URL).toString()
+
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${base_URL}/auth/callback` },
+      options: { emailRedirectTo: redirectTo },
     })
 
     if (error) {
