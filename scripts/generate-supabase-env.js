@@ -1,3 +1,4 @@
+const path = require('path');
 const fs = require('fs');
 
 const { SUPABASE_URL = '', SUPABASE_ANON_KEY = '' } = process.env;
