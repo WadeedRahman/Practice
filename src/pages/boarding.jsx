@@ -1,9 +1,9 @@
-import { useEffect, useState } from "react"
+import { useEffect, useState, useMemo } from "react"
 import { useNavigate, useLocation } from "react-router-dom"
 import { initSupabase } from "../lib/auth"
 
 export default function OnboardingForm() {
-  const supabase = initSupabase()
+  const supabase = useMemo(() => initSupabase(), [])
   const navigate = useNavigate()
   const location = useLocation()
 
