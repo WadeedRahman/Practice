@@ -32,6 +32,8 @@ export default function Callback() {
           hashParams.get("access_token") || searchParams.get("access_token");
         const refresh_token =
           hashParams.get("refresh_token") || searchParams.get("refresh_token");
+        const code = searchParams.get("code");
+        const token_hash = searchParams.get("token_hash");
 
         if (access_token && refresh_token) {
           const { error: setSessionError } = await supabase.auth.setSession({
@@ -44,6 +46,23 @@ export default function Callback() {
 
           window.location.hash = "";
           window.history.replaceState({}, "", window.location.pathname);
+        } else if (code || token_hash) {
+          if (code) {
+            const { error: exchangeError } =
+              await supabase.auth.exchangeCodeForSession(code);
+            if (exchangeError) throw exchangeError;
+          } else {
+            const { error: urlError } = await supabase.auth.getSessionFromUrl({
+              storeSession: true,
+            });
+            if (urlError) throw urlError;
+          }
+
+          window.location.hash = "";
+          const cleanedUrl = new URL(window.location.href);
+          cleanedUrl.searchParams.delete("code");
+          cleanedUrl.searchParams.delete("token_hash");
+          window.history.replaceState({}, "", cleanedUrl.pathname + cleanedUrl.search);
         }
 
         const { data, error } = await supabase.auth.getSession();
