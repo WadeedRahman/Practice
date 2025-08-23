@@ -10,53 +10,114 @@ export default function Callback() {
 
   useEffect(() => {
     const handleAuth = async () => {
-      const hashParams = new URLSearchParams(window.location.hash.substring(1));
-      const access_token = hashParams.get("access_token");
-      const refresh_token = hashParams.get("refresh_token");
+      const redirectWithFallback = (path, fallbackMessage) => {
+        setTimeout(() => {
+          try {
+            navigate(path);
+          } catch (navError) {
+            console.error("Navigation error:", navError);
+            setErrorMessage(fallbackMessage);
+          }
+        }, 2000);
+      };
 
-      if (access_token && refresh_token) {
-        const { error: setSessionError } = await supabase.auth.setSession({
-          access_token,
-          refresh_token,
-        });
+      try {
+        const hashParams = new URLSearchParams(
+          window.location.hash.substring(1)
+        );
+        const access_token = hashParams.get("access_token");
+        const refresh_token = hashParams.get("refresh_token");
 
-        if (setSessionError) {
-          console.error("Error setting session:", setSessionError.message);
+        if (access_token && refresh_token) {
+          try {
+            const { error: setSessionError } = await supabase.auth.setSession({
+              access_token,
+              refresh_token,
+            });
+            if (setSessionError) throw setSessionError;
+          } catch (err) {
+            console.error("Error setting session:", err.message || err);
+            setErrorMessage("Authentication failed. Redirecting to login...");
+            redirectWithFallback(
+              "/login",
+              "Authentication failed. Please log in again."
+            );
+            return;
+          }
+
+          window.location.hash = "";
+        }
+
+        let sessionData;
+        try {
+          const { data, error } = await supabase.auth.getSession();
+          if (error) throw error;
+          sessionData = data;
+        } catch (err) {
+          console.error("Error fetching session:", err.message || err);
           setErrorMessage("Authentication failed. Redirecting to login...");
-          setTimeout(() => navigate("/login"), 2000);
+          redirectWithFallback(
+            "/login",
+            "Authentication failed. Please log in again."
+          );
           return;
         }
 
-        window.location.hash = "";
-      }
+        if (sessionData.session) {
+          const user = sessionData.session.user;
+          const userEmail = user?.email;
 
-      const { data, error } = await supabase.auth.getSession();
-      if (error) {
-        console.error("Error fetching session:", error.message);
-        setErrorMessage("Authentication failed. Redirecting to login...");
-        setTimeout(() => navigate("/login"), 2000);
-        return;
-      }
+          let boarding;
+          try {
+            const { data: boardingData, error: boardingError } = await supabase
+              .from("boardings")
+              .select("id")
+              .eq("email", userEmail)
+              .maybeSingle();
+            if (boardingError) throw boardingError;
+            boarding = boardingData;
+          } catch (err) {
+            console.error(
+              "Error fetching onboarding status:",
+              err.message || err
+            );
+            setErrorMessage("Error loading onboarding status. Redirecting...");
+            redirectWithFallback(
+              "/onboarding",
+              "Error loading onboarding status. Please visit onboarding manually."
+            );
+            return;
+          }
 
-      if (data.session) {
-        const user = data.session.user;
-        const userEmail = user?.email;
-
-        const { data: boarding } = await supabase
-          .from("boardings")
-          .select("id")
-          .eq("email", userEmail)
-          .maybeSingle();
-
-        const shouldOnboard = !boarding;
-        const target = shouldOnboard
-          ? `/onboarding?email=${encodeURIComponent(userEmail || "")}`
-          : "/dashboard";
-        console.log("[auth] redirecting to", target);
-        navigate(target, { replace: true });
-      } else {
-        setErrorMessage("No active session found. Redirecting to login...");
-        setTimeout(() => navigate("/login"), 2000);
+          const shouldOnboard = !boarding;
+          const target = shouldOnboard
+            ? `/onboarding?email=${encodeURIComponent(userEmail || "")}`
+            : "/dashboard";
+          console.log("[auth] redirecting to", target);
+          try {
+            navigate(target, { replace: true });
+          } catch (navError) {
+            console.error("Navigation error:", navError);
+            setErrorMessage(
+              "Redirection failed. Please use the navigation menu."
+            );
+          }
+        } else {
+          setErrorMessage("No active session found. Redirecting to login...");
+          redirectWithFallback(
+            "/login",
+            "No active session found. Please log in again."
+          );
+        }
+      } catch (err) {
+        console.error("Unexpected error during authentication:", err);
+        setErrorMessage(
+          "An unexpected error occurred. Redirecting to login..."
+        );
+        redirectWithFallback(
+          "/login",
+          "An unexpected error occurred. Please log in again."
+        );
       }
     };
 
