@@ -1,11 +1,20 @@
 import { createClient } from '@supabase/supabase-js'
 import { VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY } from './env'
 
+let client
+
 export function initSupabase() {
-  const supabaseUrl = VITE_SUPABASE_URL
-  const supabaseAnonKey = VITE_SUPABASE_ANON_KEY
-  return createClient(supabaseUrl, supabaseAnonKey)
+  if (!client) {
+    const supabaseUrl = VITE_SUPABASE_URL
+    const supabaseAnonKey = VITE_SUPABASE_ANON_KEY
+    client = createClient(supabaseUrl, supabaseAnonKey)
+  }
+  return client
 }
+
+const supabase = initSupabase()
+
+export default supabase
 
 export async function getSession(supabase) {
   const { data } = await supabase.auth.getSession()
