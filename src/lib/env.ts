@@ -10,7 +10,23 @@ export function required(v: string | undefined, name: string) {
 export const VITE_BASE_URL = (() => {
   const envUrl = import.meta.env.VITE_BASE_URL;
   const origin = typeof window !== "undefined" ? window.location.origin : "";
-  const rawUrl = envUrl || origin;
+  let rawUrl = envUrl || origin;
+
+  try {
+    rawUrl = new URL(rawUrl).toString();
+  } catch {
+    if (origin) {
+      console.error(
+        `VITE_BASE_URL ('${rawUrl}') is invalid; falling back to '${origin}'.`
+      );
+      rawUrl = origin;
+    } else {
+      const message = `VITE_BASE_URL ('${rawUrl}') is not a valid absolute URL.`;
+      console.error(message);
+      throw new Error(message);
+    }
+  }
+  
   const sanitized = rawUrl.replace(/[#/]+$/, "");
 
   if (!envUrl) {
