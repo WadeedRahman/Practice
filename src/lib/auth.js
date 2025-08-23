@@ -1,8 +1,8 @@
 import { createClient } from '@supabase/supabase-js'
 
 export function initSupabase() {
-  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL
-  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
+  const supabaseUrl = window.SUPABASE_URL
+  const supabaseAnonKey = window.SUPABASE_ANON_KEY
 
   if (!supabaseUrl || !supabaseAnonKey) {
     throw new Error('Supabase environment variables not set')
