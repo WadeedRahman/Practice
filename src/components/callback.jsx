@@ -10,6 +10,26 @@ export default function Callback() {
 
   useEffect(() => {
     const handleAuth = async () => {
+      const hashParams = new URLSearchParams(window.location.hash.substring(1));
+      const access_token = hashParams.get("access_token");
+      const refresh_token = hashParams.get("refresh_token");
+
+      if (access_token && refresh_token) {
+        const { error: setSessionError } = await supabase.auth.setSession({
+          access_token,
+          refresh_token,
+        });
+
+        if (setSessionError) {
+          console.error("Error setting session:", setSessionError.message);
+          setErrorMessage("Authentication failed. Redirecting to login...");
+          setTimeout(() => navigate("/login"), 2000);
+          return;
+        }
+
+        window.location.hash = "";
+      }
+
       const { data, error } = await supabase.auth.getSession();
       if (error) {
         console.error("Error fetching session:", error.message);
