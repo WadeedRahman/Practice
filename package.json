@@ -4,8 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "vite",
-    "prebuild": "node scripts/generate-supabase-env.js",
-    "build": "vite build",
+    "build": "node scripts/check-env.mjs && vite build",
     "preview": "vite preview"
   },
   "dependencies": {
