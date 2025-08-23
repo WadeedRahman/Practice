@@ -1,0 +1,79 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { initSupabase } from "../lib/auth";
+import { Loader2, AlertCircle } from "lucide-react";
+
+export default function Callback() {
+  const navigate = useNavigate();
+  const supabase = initSupabase();
+  const [errorMessage, setErrorMessage] = useState(null);
+
+  useEffect(() => {
+    const handleAuth = async () => {
+      const { data, error } = await supabase.auth.getSession();
+      console.log("Session:", data);
+
+      if (error) {
+        console.error("Error fetching session:", error.message);
+        setErrorMessage("Authentication failed. Redirecting to login...");
+        setTimeout(() => navigate("/login"), 2000);
+        return;
+      }
+
+      if (data.session) {
+        const user = data.session.user;
+        const userEmail = user?.email;
+
+        const { data: boarding, error: boardingError } = await supabase
+          .from("boardings")
+          .select("id")
+          .eq("email", userEmail)
+          .maybeSingle();
+
+        if (boardingError) {
+          console.error("Boarding fetch error:", boardingError.message);
+        }
+
+        console.log("User email:", userEmail, "Boarding:", boarding);
+
+        if (boarding) {
+          navigate("/dashboard", { replace: true });
+        } else {
+          navigate(`/onboarding?email=${encodeURIComponent(userEmail)}`, {
+            replace: true,
+          });
+        }
+      } else {
+        setErrorMessage("No active session found. Redirecting to login...");
+        setTimeout(() => navigate("/login"), 2000);
+      }
+    };
+
+    handleAuth();
+  }, [navigate, supabase]);
+
+  return (
+    <div className="flex h-screen items-center justify-center bg-white">
+      <div className="bg-gray-50 rounded-2xl shadow-xl p-8 flex flex-col items-center space-y-4 w-80 text-center">
+        {errorMessage ? (
+          <>
+            <AlertCircle className="h-10 w-10 text-red-500" />
+            <h2 className="text-lg font-semibold text-gray-800">
+              {errorMessage}
+            </h2>
+          </>
+        ) : (
+          <>
+            <Loader2 className="h-10 w-10 animate-spin text-indigo-600" />
+            <h2 className="text-xl font-semibold text-gray-800">
+              Signing in...
+            </h2>
+            <p className="text-sm text-gray-500">
+              Please wait while we prepare your account.
+            </p>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
