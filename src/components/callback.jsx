@@ -10,8 +10,19 @@ export default function Callback() {
 
   useEffect(() => {
     let isActive = true;
+        const timeoutId = setTimeout(() => {
+      if (!isActive) return;
+      isActive = false;
+      setErrorMessage("Authentication timed out. Redirecting to login...");
+      try {
+        navigate("/login", { replace: true });
+      } catch (navError) {
+        console.error("Navigation error:", navError);
+      }
+    }, 15000);
     const handleAuth = async () => {
       const redirectWithFallback = (path, fallbackMessage) => {
+        clearTimeout(timeoutId);
         setTimeout(() => {
           if (!isActive) return;
           try {
@@ -112,6 +123,7 @@ export default function Callback() {
           : "/dashboard";
         console.log("[auth] redirecting to", target);
         try {
+          clearTimeout(timeoutId);
           navigate(target, { replace: true });
         } catch (navError) {
           console.error("Navigation error:", navError);
@@ -134,6 +146,7 @@ export default function Callback() {
     handleAuth();
     return () => {
       isActive = false;
+      clearTimeout(timeoutId);
     };
   }, [navigate, supabase]);
 
