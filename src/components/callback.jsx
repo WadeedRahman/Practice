@@ -11,8 +11,6 @@ export default function Callback() {
   useEffect(() => {
     const handleAuth = async () => {
       const { data, error } = await supabase.auth.getSession();
-      console.log("Session:", data);
-
       if (error) {
         console.error("Error fetching session:", error.message);
         setErrorMessage("Authentication failed. Redirecting to login...");
@@ -24,25 +22,18 @@ export default function Callback() {
         const user = data.session.user;
         const userEmail = user?.email;
 
-        const { data: boarding, error: boardingError } = await supabase
+        const { data: boarding } = await supabase
           .from("boardings")
           .select("id")
           .eq("email", userEmail)
           .maybeSingle();
 
-        if (boardingError) {
-          console.error("Boarding fetch error:", boardingError.message);
-        }
-
-        console.log("User email:", userEmail, "Boarding:", boarding);
-
-        if (boarding) {
-          navigate("/dashboard", { replace: true });
-        } else {
-          navigate(`/onboarding?email=${encodeURIComponent(userEmail)}`, {
-            replace: true,
-          });
-        }
+        const shouldOnboard = !boarding;
+        const target = shouldOnboard
+          ? `/onboarding?email=${encodeURIComponent(userEmail || "")}`
+          : "/dashboard";
+        console.log("[auth] redirecting to", target);
+        navigate(target, { replace: true });
       } else {
         setErrorMessage("No active session found. Redirecting to login...");
         setTimeout(() => navigate("/login"), 2000);
