@@ -1,11 +1,10 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { initSupabase } from "../lib/auth";
+import supabase from "../lib/auth";
 import { Loader2, AlertCircle } from "lucide-react";
 
 export default function Callback() {
   const navigate = useNavigate();
-  const supabase = useMemo(() => initSupabase(), []);
   const [errorMessage, setErrorMessage] = useState(null);
 
   useEffect(() => {
