@@ -8,30 +8,33 @@ export default function Callback() {
   const [errorMessage, setErrorMessage] = useState(null);
 
   useEffect(() => {
-    let isActive = true;
-
     const handleAuth = async () => {
       try {
-        // Wait for Supabase to process the magic link
-        const { error: urlError } = await supabase.auth.getSessionFromUrl({
+        console.log("[auth] Starting magic link authentication...");
+
+        // ✅ Get session from current URL (magic link)
+        const { data, error } = await supabase.auth.getSessionFromUrl({
           storeSession: true,
         });
-        if (urlError) throw urlError;
 
-        // Poll session until ready
-        let session = null;
-        const maxAttempts = 10; // Max 10 attempts (~5s total if interval 500ms)
-        for (let attempt = 0; attempt < maxAttempts; attempt++) {
-          const { data, error } = await supabase.auth.getSession();
-          if (error) throw error;
-          if (data?.session) {
-            session = data.session;
-            break;
-          }
-          await new Promise((res) => setTimeout(res, 500));
+        if (error) {
+          console.error("[auth] Error in getSessionFromUrl:", error);
+          throw error;
+        }
+        console.log("[auth] getSessionFromUrl result:", data);
+
+        // ✅ Get current session after processing magic link
+        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        if (sessionError) {
+          console.error("[auth] Error getting session:", sessionError);
+          throw sessionError;
         }
 
+        const session = sessionData?.session;
+        console.log("[auth] Current session:", session);
+
         if (!session) {
+          console.warn("[auth] No active session found");
           setErrorMessage("No active session found. Redirecting to login...");
           setTimeout(() => navigate("/login", { replace: true }), 2000);
           return;
@@ -39,11 +42,15 @@ export default function Callback() {
 
         const userEmail = session.user?.email;
         if (!userEmail) {
+          console.warn("[auth] No email associated with account");
           setErrorMessage("No email associated with account.");
           setTimeout(() => navigate("/login", { replace: true }), 2000);
           return;
         }
 
+        console.log("[auth] User email:", userEmail);
+
+        // ✅ Check if onboarding is needed
         const { data: boardingData, error: boardingError } = await supabase
           .from("boardings")
           .select("id")
@@ -51,10 +58,9 @@ export default function Callback() {
           .maybeSingle();
 
         if (boardingError) {
-          console.error("Error fetching onboarding status:", boardingError);
-          setErrorMessage("Error loading onboarding status. Redirecting...");
-          setTimeout(() => navigate("/onboarding", { replace: true }), 2000);
-          return;
+          console.error("[auth] Error fetching onboarding status:", boardingError);
+        } else {
+          console.log("[auth] Boarding data:", boardingData);
         }
 
         const shouldOnboard = !boardingData;
@@ -62,19 +68,17 @@ export default function Callback() {
           ? `/onboarding?email=${encodeURIComponent(userEmail)}`
           : "/dashboard";
 
+        console.log("[auth] Redirecting to:", target);
         navigate(target, { replace: true });
+
       } catch (err) {
-        console.error("Authentication failed:", err);
+        console.error("[auth] Authentication failed:", err);
         setErrorMessage("Authentication failed. Redirecting to login...");
         setTimeout(() => navigate("/login", { replace: true }), 2000);
       }
     };
 
     handleAuth();
-
-    return () => {
-      isActive = false;
-    };
   }, [navigate]);
 
   return (
@@ -100,7 +104,5 @@ export default function Callback() {
         )}
       </div>
     </div>
-  );
-}
   );
 }
