@@ -1,7 +1,10 @@
 import React from 'react';
 import { Upload, Settings, LogOut, Book, Briefcase, MessageSquare } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
 
 export const Sidebar = ({ activeSection, setActiveSection }) => {
+  const navigate = useNavigate();
+
   const menuItems = [
     { id: 'learning', label: 'Learning Modules', icon: Book },
     { id: 'interview', label: 'Prepare for Upcoming Interview', icon: Briefcase },
@@ -11,7 +14,17 @@ export const Sidebar = ({ activeSection, setActiveSection }) => {
   const bottomItems = [
     { id: 'upload', label: 'Upload Resume', icon: Upload },
     { id: 'settings', label: 'Settings', icon: Settings },
-    { id: 'signout', label: 'Sign Out', icon: LogOut },
+    {
+      id: 'signout',
+      label: 'Sign Out',
+      icon: LogOut,
+      onClick: () => {
+        // ✅ Clear localStorage
+        localStorage.clear();
+        // ✅ Redirect to login
+        navigate('/login', { replace: true });
+      },
+    },
   ];
 
   return (
@@ -50,6 +63,7 @@ export const Sidebar = ({ activeSection, setActiveSection }) => {
             return (
               <button
                 key={item.id}
+                onClick={item.onClick}
                 className="w-full flex items-center justify-start text-left px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors"
               >
                 <Icon className="mr-3 h-5 w-5" />
