@@ -10,39 +10,18 @@ export default function Callback() {
   useEffect(() => {
     const handleAuth = async () => {
       try {
-        // Extract the 'code' from the URL query parameters
-        const urlParams = new URLSearchParams(window.location.search);
-        const code = urlParams.get("code");
+        // ✅ Get current session (Supabase already stored it after magic link)
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (error) throw error;
 
-        if (!code) {
-          throw new Error("No code found in the URL.");
-        }
-
-        console.log("[auth] Magic link code:", code);
-
-        // Exchange the 'code' for a session
-        const { data: sessionData, error: sessionError } = await supabase.auth.exchangeCodeForSession(code);
-
-        if (sessionError) {
-          throw sessionError;
-        }
-
-        console.log("[auth] Session data:", sessionData);
-
-        const session = sessionData?.session;
         if (!session) {
+          console.log("[auth] No active session found");
           setErrorMessage("No active session found. Redirecting to login...");
           setTimeout(() => navigate("/login", { replace: true }), 2000);
           return;
         }
 
         const userEmail = session.user?.email;
-        if (!userEmail) {
-          setErrorMessage("No email associated with account.");
-          setTimeout(() => navigate("/login", { replace: true }), 2000);
-          return;
-        }
-
         console.log("[auth] User email:", userEmail);
 
         // Check if onboarding is needed
@@ -52,11 +31,7 @@ export default function Callback() {
           .eq("email", userEmail)
           .maybeSingle();
 
-        if (boardingError) {
-          console.error("[auth] Error fetching onboarding status:", boardingError);
-        } else {
-          console.log("[auth] Boarding data:", boardingData);
-        }
+        if (boardingError) console.error("[auth] Boarding fetch error:", boardingError);
 
         const shouldOnboard = !boardingData;
         const target = shouldOnboard
@@ -65,7 +40,6 @@ export default function Callback() {
 
         console.log("[auth] Redirecting to:", target);
         navigate(target, { replace: true });
-
       } catch (err) {
         console.error("[auth] Authentication failed:", err);
         setErrorMessage("Authentication failed. Redirecting to login...");
