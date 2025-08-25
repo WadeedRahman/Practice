@@ -9,55 +9,38 @@ export default function Callback() {
 
   useEffect(() => {
     let isActive = true;
-    const timeoutId = setTimeout(() => {
-      if (!isActive) return;
-      isActive = false;
-      setErrorMessage("Authentication timed out. Redirecting to login...");
-      try {
-        navigate("/login", { replace: true });
-      } catch (navError) {
-        console.error("Navigation error:", navError);
-      }
-    }, 15000);
-    const handleAuth = async () => {
-      const redirectWithFallback = (path, fallbackMessage) => {
-        clearTimeout(timeoutId);
-        setTimeout(() => {
-          if (!isActive) return;
-          try {
-            navigate(path, { replace: true });
-          } catch (navError) {
-            console.error("Navigation error:", navError);
-            setErrorMessage(fallbackMessage);
-          }
-        }, 2000);
-      };
 
+    const handleAuth = async () => {
       try {
+        // Wait for Supabase to process the magic link
         const { error: urlError } = await supabase.auth.getSessionFromUrl({
           storeSession: true,
         });
         if (urlError) throw urlError;
-        const { data, error } = await supabase.auth.getSession();
-        if (error) {
-          throw error;
+
+        // Poll session until ready
+        let session = null;
+        const maxAttempts = 10; // Max 10 attempts (~5s total if interval 500ms)
+        for (let attempt = 0; attempt < maxAttempts; attempt++) {
+          const { data, error } = await supabase.auth.getSession();
+          if (error) throw error;
+          if (data?.session) {
+            session = data.session;
+            break;
+          }
+          await new Promise((res) => setTimeout(res, 500));
         }
-        if (!data?.session) {
+
+        if (!session) {
           setErrorMessage("No active session found. Redirecting to login...");
-          redirectWithFallback(
-            "/login",
-            "No active session found. Please log in again."
-          );
+          setTimeout(() => navigate("/login", { replace: true }), 2000);
           return;
         }
 
-        const userEmail = data.session.user?.email;
+        const userEmail = session.user?.email;
         if (!userEmail) {
           setErrorMessage("No email associated with account.");
-          redirectWithFallback(
-            "/login",
-            "No email found for account. Please log in again."
-          );
+          setTimeout(() => navigate("/login", { replace: true }), 2000);
           return;
         }
 
@@ -66,16 +49,11 @@ export default function Callback() {
           .select("id")
           .eq("email", userEmail)
           .maybeSingle();
+
         if (boardingError) {
-          console.error(
-            "Error fetching onboarding status:",
-            boardingError.message || boardingError
-          );
+          console.error("Error fetching onboarding status:", boardingError);
           setErrorMessage("Error loading onboarding status. Redirecting...");
-          redirectWithFallback(
-            "/onboarding",
-            "Error loading onboarding status. Please visit onboarding manually."
-          );
+          setTimeout(() => navigate("/onboarding", { replace: true }), 2000);
           return;
         }
 
@@ -83,34 +61,21 @@ export default function Callback() {
         const target = shouldOnboard
           ? `/onboarding?email=${encodeURIComponent(userEmail)}`
           : "/dashboard";
-        console.log("[auth] redirecting to", target);
-        try {
-          clearTimeout(timeoutId);
-          navigate(target, { replace: true });
-        } catch (navError) {
-          console.error("Navigation error:", navError);
-          setErrorMessage(
-            "Redirection failed. Please use the navigation menu."
-          );
-        }
+
+        navigate(target, { replace: true });
       } catch (err) {
-        console.error("Unexpected error during authentication:", err);
-        setErrorMessage(
-          "Authentication failed. Redirecting to login..."
-        );
-        redirectWithFallback(
-          "/login",
-          "Authentication failed. Please log in again."
-        );
+        console.error("Authentication failed:", err);
+        setErrorMessage("Authentication failed. Redirecting to login...");
+        setTimeout(() => navigate("/login", { replace: true }), 2000);
       }
     };
 
     handleAuth();
+
     return () => {
       isActive = false;
-      clearTimeout(timeoutId);
     };
-  }, [navigate, supabase]);
+  }, [navigate]);
 
   return (
     <div className="flex h-screen items-center justify-center bg-white">
@@ -135,5 +100,7 @@ export default function Callback() {
         )}
       </div>
     </div>
+  );
+}
   );
 }
