@@ -20,8 +20,8 @@ export default function ProtectedRoute({ children }) {
     return <div>Loading...</div>
  
   }
-  // if (!session) {
-  //   return <Navigate to="/login" replace />
-  // }
+  if (!session) {
+    return <Navigate to="/login" replace />
+  }
   return children
 }
