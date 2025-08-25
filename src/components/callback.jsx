@@ -10,31 +10,27 @@ export default function Callback() {
   useEffect(() => {
     const handleAuth = async () => {
       try {
-        console.log("[auth] Starting magic link authentication...");
+        // Extract the 'code' from the URL query parameters
+        const urlParams = new URLSearchParams(window.location.search);
+        const code = urlParams.get("code");
 
-        // ✅ Get session from current URL (magic link)
-        const { data, error } = await supabase.auth.getSessionFromUrl({
-          storeSession: true,
-        });
-
-        if (error) {
-          console.error("[auth] Error in getSessionFromUrl:", error);
-          throw error;
+        if (!code) {
+          throw new Error("No code found in the URL.");
         }
-        console.log("[auth] getSessionFromUrl result:", data);
 
-        // ✅ Get current session after processing magic link
-        const { data: sessionData, error: sessionError } = await supabase.auth.getSession();
+        console.log("[auth] Magic link code:", code);
+
+        // Exchange the 'code' for a session
+        const { data: sessionData, error: sessionError } = await supabase.auth.exchangeCodeForSession(code);
+
         if (sessionError) {
-          console.error("[auth] Error getting session:", sessionError);
           throw sessionError;
         }
 
-        const session = sessionData?.session;
-        console.log("[auth] Current session:", session);
+        console.log("[auth] Session data:", sessionData);
 
+        const session = sessionData?.session;
         if (!session) {
-          console.warn("[auth] No active session found");
           setErrorMessage("No active session found. Redirecting to login...");
           setTimeout(() => navigate("/login", { replace: true }), 2000);
           return;
@@ -42,7 +38,6 @@ export default function Callback() {
 
         const userEmail = session.user?.email;
         if (!userEmail) {
-          console.warn("[auth] No email associated with account");
           setErrorMessage("No email associated with account.");
           setTimeout(() => navigate("/login", { replace: true }), 2000);
           return;
@@ -50,7 +45,7 @@ export default function Callback() {
 
         console.log("[auth] User email:", userEmail);
 
-        // ✅ Check if onboarding is needed
+        // Check if onboarding is needed
         const { data: boardingData, error: boardingError } = await supabase
           .from("boardings")
           .select("id")
