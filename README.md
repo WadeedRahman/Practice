@@ -9,6 +9,7 @@ npm run dev
 npm run build
 
 ## Environment (Netlify)
+
 Set these variables in Netlify (build-time):
 
 - `VITE_SUPABASE_URL`
