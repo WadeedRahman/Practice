@@ -10,9 +10,17 @@ if (!baseUrl) {
 }
 
 const normalized = baseUrl.replace(/[#/]+$/, '');
-if (normalized !== 'https://www.navryt.com') {
+
+const allowedUrls = [
+  'https://www.navryt.com',       // production
+  'https://staging.navryt.com',   // staging
+];
+
+if (!allowedUrls.includes(normalized)) {
   console.error(
-    "VITE_BASE_URL must be 'https://www.navryt.com' without trailing slash or '#'",
+    `VITE_BASE_URL must be one of: ${allowedUrls.join(', ')} (without trailing slash or '#')`
   );
   process.exit(1);
 }
+
+console.log(` Using BASE_URL: ${normalized}`);
