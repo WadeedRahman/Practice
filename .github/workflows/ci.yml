@@ -11,8 +11,6 @@ jobs:
     runs-on: ubuntu-latest
     env:
       BASE_URL: https://staging.navryt.com
-      TEST_EMAIL: test@navryt.com
-      TEST_PASSWORD: password123
 
     steps:
       - name: Checkout repo
@@ -40,5 +38,7 @@ jobs:
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps
 
-      - name: Run Playwright tests
+      - name: Run Playwright smoke tests
         run: npx playwright test
+        env:
+          BASE_URL: ${{ env.BASE_URL }}
