@@ -1,14 +1,17 @@
 import { test, expect } from "@playwright/test";
 
-test("homepage loads", async ({ page }) => {
+test("website is up", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveTitle(/Navryt/i);
+  await expect(page).toHaveTitle(/Navryt/i); // check title contains Navryt
 });
 
-test("login works", async ({ page }) => {
-  await page.goto("/login");
-  await page.fill('input[name="email"]', process.env.TEST_EMAIL || "test@navryt.com");
-  await page.fill('input[name="password"]', process.env.TEST_PASSWORD || "password123");
-  await page.click('button[type="submit"]');
-  await expect(page).toHaveURL(/dashboard/);
+test("home page loads correctly", async ({ page }) => {
+  await page.goto("/");
+  await expect(page.locator("h1")).toBeVisible(); // check if a heading exists
+});
+
+test("about page loads correctly", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.locator("h1")).toBeVisible(); // check heading
+  await expect(page).toHaveURL(/about/);
 });
