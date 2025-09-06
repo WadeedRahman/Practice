@@ -6,3 +6,16 @@
   from = "/*"
   to = "/index.html"
   status = 200
+
+# Staging-only security and indexing controls
+[context.staging]
+  [[context.staging.headers]]
+    for = "/*"
+    [context.staging.headers.values]
+      # Baseline CSP; adjust as needed for integrations during staging
+      Content-Security-Policy = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https: wss:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+      Strict-Transport-Security = "max-age=63072000; includeSubDomains; preload"
+      X-Frame-Options = "DENY"
+      Referrer-Policy = "strict-origin-when-cross-origin"
+      # Prevent staging from being indexed by search engines
+      X-Robots-Tag = "noindex, nofollow"
