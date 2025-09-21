@@ -1,4 +1,5 @@
 export default function Home() {
+  const loginUrl = process.env.NEXT_PUBLIC_LOGIN_URL ?? 'https://staging.navryt.com/login';
   return (
     <div className="min-h-[60vh] bg-white flex flex-col items-center justify-center px-6 py-10">
       <div className="text-center mb-8">
@@ -14,7 +15,7 @@ export default function Home() {
           Step-by-step modules plus an AI mentor to help you master resumes, ace interviews, and
           get that first ‘Yes’ in your new country.
         </p>
-        <a href="https://staging.navryt.com/login" className="px-8 py-3 text-lg rounded-2xl shadow bg-blue-600 text-white hover:bg-blue-700">Get Access</a>
+        <a href={loginUrl} className="px-8 py-3 text-lg rounded-2xl shadow bg-blue-600 text-white hover:bg-blue-700">Get Access</a>
       </div>
 
       <div className="w-full max-w-4xl shadow-2xl mb-12 rounded-xl overflow-hidden border bg-white">
@@ -72,10 +73,6 @@ export default function Home() {
             <p className="text-gray-500 mt-2">– Maria, Vancouver</p>
           </div>
         </div>
-      </div>
-
-      <div className="mt-12 text-center">
-        <a href="https://staging.navryt.com/login" className="px-8 py-3 text-lg rounded-2xl shadow bg-blue-600 text-white hover:bg-blue-700">Unlock the Guide</a>
       </div>
     </div>
   )
