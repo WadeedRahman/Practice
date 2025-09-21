@@ -14,7 +14,7 @@ export default function Home() {
           Step-by-step modules plus an AI mentor to help you master resumes, ace interviews, and
           get that first ‘Yes’ in your new country.
         </p>
-        <a href="/about" className="px-8 py-3 text-lg rounded-2xl shadow bg-blue-600 text-white hover:bg-blue-700">Get Access</a>
+        <a href="https://staging.navryt.com/login" className="px-8 py-3 text-lg rounded-2xl shadow bg-blue-600 text-white hover:bg-blue-700">Get Access</a>
       </div>
 
       <div className="w-full max-w-4xl shadow-2xl mb-12 rounded-xl overflow-hidden border bg-white">
@@ -75,7 +75,7 @@ export default function Home() {
       </div>
 
       <div className="mt-12 text-center">
-        <a href="/about" className="px-8 py-3 text-lg rounded-2xl shadow bg-blue-600 text-white hover:bg-blue-700">Unlock the Guide</a>
+        <a href="https://staging.navryt.com/login" className="px-8 py-3 text-lg rounded-2xl shadow bg-blue-600 text-white hover:bg-blue-700">Unlock the Guide</a>
       </div>
     </div>
   )
