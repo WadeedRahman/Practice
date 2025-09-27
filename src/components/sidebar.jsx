@@ -1,6 +1,6 @@
 import React from "react";
 import { Upload, Settings, LogOut, Book, Briefcase, MessageSquare } from "lucide-react";
-import { NavLink, useNavigate } from "react-router-dom";
+import { Link, NavLink, useNavigate } from "react-router-dom";
 
 export const Sidebar = () => {
   const navigate = useNavigate();
@@ -29,7 +29,12 @@ export const Sidebar = () => {
   return (
     <div className="bg-white w-64 h-screen shadow-sm border-r border-gray-200 flex flex-col">
       <div className="p-6">
-        <h1 className="text-2xl font-bold text-blue-600">Navryt</h1>
+        <Link
+          to="/dashboard"
+          className="text-2xl font-bold text-blue-600 hover:text-blue-700 transition-colors"
+        >
+          Navryt
+        </Link>
       </div>
 
       <div className="px-4 mb-8">
