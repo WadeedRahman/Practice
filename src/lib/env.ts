@@ -7,6 +7,24 @@ export function required(v: string | undefined, name: string) {
   return v;
 }
 
+const sanitizeUrl = (rawUrl: string) => new URL(rawUrl).toString();
+
+const ensureAbsoluteUrl = (value: string | undefined, fallbackPath: string) => {
+  if (value) {
+    try {
+      return sanitizeUrl(value);
+    } catch (error) {
+      console.error(
+        `Value '${value}' is not a valid absolute URL. Falling back to '${fallbackPath}'.`,
+        error
+      );
+    }
+  }
+
+  const base = `${VITE_BASE_URL}/`;
+  return new URL(fallbackPath.replace(/^\//, ""), base).toString();
+};
+
 export const VITE_BASE_URL = (() => {
   const envUrl = import.meta.env.VITE_BASE_URL;
   const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -49,4 +67,14 @@ export const VITE_SUPABASE_URL = required(
 export const VITE_SUPABASE_ANON_KEY = required(
   import.meta.env.VITE_SUPABASE_ANON_KEY,
   "VITE_SUPABASE_ANON_KEY"
+);
+
+export const DASHBOARD_URL = ensureAbsoluteUrl(
+  import.meta.env.VITE_DASHBOARD_URL,
+  "/dashboard"
+);
+
+export const LOGIN_URL = ensureAbsoluteUrl(
+  import.meta.env.VITE_LOGIN_URL,
+  "/login"
 );
