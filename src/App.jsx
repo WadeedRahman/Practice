@@ -7,18 +7,22 @@ import Welcome from "./pages/Welcome.jsx"
 import ProtectedRoute from "./components/ProtectedRoute.jsx"
 import OnboardingForm from "./pages/boarding.jsx"
 import { Dashboard } from "./pages/Dashboard.jsx"
+import LearningModules from "./pages/LearningModules.jsx"
+import LearningModuleDetail from "./pages/LearningModuleDetail.jsx"
 import { Sidebar } from "./components/sidebar.jsx"
 import Callback from "./components/callback.jsx"
 
 export default function App() {
   const location = useLocation()
-  const isDashboard = location.pathname.startsWith("/dashboard")
+  const usesAppLayout = ["/dashboard", "/learning-modules"].some((path) =>
+    location.pathname.startsWith(path)
+  )
 
   return (
-    <div className={`bg-gray-50 min-h-screen ${isDashboard ? "flex" : ""}`}>
-      {!isDashboard && <NavBar />}
+    <div className={`bg-gray-50 min-h-screen ${usesAppLayout ? "flex" : ""}`}>
+      {!usesAppLayout && <NavBar />}
 
-      {isDashboard && <Sidebar />}
+      {usesAppLayout && <Sidebar />}
 
       <div className="flex-1">
         <Routes>
@@ -27,6 +31,22 @@ export default function App() {
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<Callback />} />
           <Route path="/onboarding" element={<OnboardingForm />} />
+          <Route
+            path="/learning-modules"
+            element={
+              <ProtectedRoute>
+                <LearningModules />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/learning-modules/:moduleId"
+            element={
+              <ProtectedRoute>
+                <LearningModuleDetail />
+              </ProtectedRoute>
+            }
+          />
           <Route path="/dashboard" element={<Dashboard />} />
           <Route
             path="/welcome"

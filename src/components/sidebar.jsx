@@ -1,28 +1,27 @@
-import React from 'react';
-import { Upload, Settings, LogOut, Book, Briefcase, MessageSquare } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import React from "react";
+import { Upload, Settings, LogOut, Book, Briefcase, MessageSquare } from "lucide-react";
+import { NavLink, useNavigate } from "react-router-dom";
 
-export const Sidebar = ({ activeSection, setActiveSection }) => {
+export const Sidebar = () => {
   const navigate = useNavigate();
 
   const menuItems = [
-    { id: 'learning', label: 'Learning Modules', icon: Book },
-    { id: 'interview', label: 'Prepare for Upcoming Interview', icon: Briefcase },
-    { id: 'negotiate', label: 'Negotiate', icon: MessageSquare },
+    { id: "learning-modules", label: "Learning Modules", icon: Book, path: "/learning-modules" },
+    { id: "interview", label: "Prepare for Upcoming Interview", icon: Briefcase },
+    { id: "negotiate", label: "Negotiate", icon: MessageSquare },
   ];
 
   const bottomItems = [
-    { id: 'upload', label: 'Upload Resume', icon: Upload },
-    { id: 'settings', label: 'Settings', icon: Settings },
+    { id: "upload", label: "Upload Resume", icon: Upload },
+    { id: "settings", label: "Settings", icon: Settings },
     {
-      id: 'signout',
-      label: 'Sign Out',
+      id: "signout",
+      label: "Sign Out",
       icon: LogOut,
       onClick: () => {
-        // ✅ Clear localStorage
+        // Clear local session artifacts before redirecting to login
         localStorage.clear();
-        // ✅ Redirect to login
-        navigate('/login', { replace: true });
+        navigate("/login", { replace: true });
       },
     },
   ];
@@ -38,15 +37,32 @@ export const Sidebar = ({ activeSection, setActiveSection }) => {
         <nav className="space-y-2">
           {menuItems.map((item) => {
             const Icon = item.icon;
+
+            if (item.path) {
+              return (
+                <NavLink
+                  key={item.id}
+                  to={item.path}
+                  className={({ isActive }) =>
+                    `w-full flex items-center justify-start text-left px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
+                      isActive
+                        ? "bg-blue-50 text-blue-700"
+                        : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
+                    }`
+                  }
+                >
+                  <Icon className="mr-3 h-5 w-5" />
+                  {item.label}
+                </NavLink>
+              );
+            }
+
             return (
               <button
                 key={item.id}
-                onClick={() => setActiveSection(item.id)}
-                className={`w-full flex items-center justify-start text-left px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
-                  activeSection === item.id
-                    ? 'bg-blue-50 text-blue-700'
-                    : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-                }`}
+                type="button"
+                onClick={item.onClick ?? (() => {})}
+                className="w-full flex items-center justify-start text-left px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors"
               >
                 <Icon className="mr-3 h-5 w-5" />
                 {item.label}
@@ -63,7 +79,8 @@ export const Sidebar = ({ activeSection, setActiveSection }) => {
             return (
               <button
                 key={item.id}
-                onClick={item.onClick}
+                type="button"
+                onClick={item.onClick ?? (() => {})}
                 className="w-full flex items-center justify-start text-left px-3 py-2 text-sm font-medium text-gray-600 rounded-lg hover:bg-gray-50 hover:text-gray-900 transition-colors"
               >
                 <Icon className="mr-3 h-5 w-5" />
