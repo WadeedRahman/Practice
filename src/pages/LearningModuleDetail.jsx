@@ -1,4 +1,4 @@
-﻿import React from "react";
+import React from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Clock, Layers } from "lucide-react";
 import { Header } from "../components/Header";
@@ -84,25 +84,45 @@ export default function LearningModuleDetail() {
             <div>
               <h2 className="mb-4 text-lg font-semibold text-gray-900">Module Sections</h2>
               <ul className="space-y-3">
-                {module.sectionsList.map((section, index) => (
-                  <li
-                    key={section.title}
-                    className="flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3"
-                  >
-                    <CheckCircle2
-                      className={`mt-1 h-5 w-5 ${section.complete ? "text-green-500" : "text-gray-300"}`}
-                      aria-hidden="true"
-                    />
-                    <div>
+                {module.sectionsList.map((section, index) => {
+                  const sectionNumber = index + 1;
+                  const isSectionOne = module.id === "career-story" && sectionNumber === 1;
+
+                  const sectionContent = (
+                    <div className="flex-1">
                       <p className="text-sm font-medium text-gray-900">
-                        {index + 1}. {section.title}
+                        {sectionNumber}. {section.title}
                       </p>
                       <p className="mt-1 text-xs text-gray-500">
                         {section.complete ? "Completed" : "Pending"}
                       </p>
                     </div>
-                  </li>
-                ))}
+                  );
+
+                  return (
+                    <li
+                      key={section.title}
+                      className={`flex items-start gap-3 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 ${
+                        isSectionOne ? "transition-shadow hover:shadow-sm" : ""
+                      }`}
+                    >
+                      <CheckCircle2
+                        className={`mt-1 h-5 w-5 ${section.complete ? "text-green-500" : "text-gray-300"}`}
+                        aria-hidden="true"
+                      />
+                      {isSectionOne ? (
+                        <Link
+                          to={`/learning-modules/${module.id}/section-1?page=1`}
+                          className="flex-1 text-left text-sm text-blue-600 transition-colors hover:text-blue-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-500"
+                        >
+                          {sectionContent}
+                        </Link>
+                      ) : (
+                        sectionContent
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             </div>
           </section>

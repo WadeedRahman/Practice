@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import { Routes, Route, useLocation } from "react-router-dom";
 import { X } from "lucide-react";
 import NavBar from "./components/NavBar.jsx";
@@ -11,6 +11,7 @@ import OnboardingForm from "./pages/boarding.jsx";
 import { Dashboard } from "./pages/Dashboard.jsx";
 import LearningModules from "./pages/LearningModules.jsx";
 import LearningModuleDetail from "./pages/LearningModuleDetail.jsx";
+import ModuleSectionFlow from "./pages/ModuleSectionFlow.jsx";
 import { Sidebar } from "./components/sidebar.jsx";
 import Callback from "./components/callback.jsx";
 import { useAppLayout } from "./components/AppLayoutProvider.jsx";
@@ -149,6 +150,14 @@ export default function App() {
                 </ProtectedRoute>
               }
             />
+            <Route
+              path="/learning-modules/:moduleId/section-1"
+              element={
+                <ProtectedRoute>
+                  <ModuleSectionFlow />
+                </ProtectedRoute>
+              }
+            />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route
               path="/welcome"
@@ -164,4 +173,5 @@ export default function App() {
     </div>
   );
 }
+
 
