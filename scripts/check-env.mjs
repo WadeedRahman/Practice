@@ -12,8 +12,10 @@ if (!baseUrl) {
 const normalized = baseUrl.replace(/[#/]+$/, '');
 
 const allowedUrls = [
-  'https://www.navryt.com',       // production
+  'http://localhost:5173',        // local dev
   'https://staging.navryt.com',   // staging
+  'https://navryt.com',           // production
+  'https://www.navryt.com',       // production (www)
 ];
 
 if (!allowedUrls.includes(normalized)) {

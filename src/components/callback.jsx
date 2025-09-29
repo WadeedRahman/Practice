@@ -1,17 +1,44 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
 import supabase from "../lib/auth";
 import { Loader2, AlertCircle } from "lucide-react";
 
 export default function Callback() {
   const navigate = useNavigate();
+  const location = useLocation();
   const [errorMessage, setErrorMessage] = useState(null);
 
   useEffect(() => {
     const handleAuth = async () => {
       try {
-        // ✅ Get current session (Supabase already stored it after magic link)
-        const { data: { session }, error } = await supabase.auth.getSession();
+        const searchParams = new URLSearchParams(location.search);
+        const hashParams = new URLSearchParams(location.hash.replace(/^#/, ""));
+
+        const errorDescription =
+          searchParams.get("error_description") ||
+          hashParams.get("error_description");
+        if (errorDescription) {
+          throw new Error(errorDescription);
+        }
+
+        const code =
+          searchParams.get("code") ||
+          hashParams.get("code") ||
+          searchParams.get("token_hash") ||
+          hashParams.get("token_hash");
+
+        if (code) {
+          const { error: exchangeError } = await supabase.auth.exchangeCodeForSession(code);
+          if (exchangeError) {
+            throw exchangeError;
+          }
+          window.history.replaceState({}, document.title, location.pathname);
+        }
+
+        const {
+          data: { session },
+          error,
+        } = await supabase.auth.getSession();
         if (error) throw error;
 
         if (!session) {
@@ -24,14 +51,15 @@ export default function Callback() {
         const userEmail = session.user?.email;
         console.log("[auth] User email:", userEmail);
 
-        // Check if onboarding is needed
         const { data: boardingData, error: boardingError } = await supabase
           .from("boardings")
           .select("id")
           .eq("email", userEmail)
           .maybeSingle();
 
-        if (boardingError) console.error("[auth] Boarding fetch error:", boardingError);
+        if (boardingError) {
+          console.error("[auth] Boarding fetch error:", boardingError);
+        }
 
         const shouldOnboard = !boardingData;
         const target = shouldOnboard
@@ -48,7 +76,7 @@ export default function Callback() {
     };
 
     handleAuth();
-  }, [navigate]);
+  }, [location, navigate]);
 
   return (
     <div className="flex h-screen items-center justify-center bg-white">

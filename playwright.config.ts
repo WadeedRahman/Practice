@@ -5,6 +5,7 @@ export default defineConfig({
   retries: 1,
   use: {
     headless: true,
-    baseURL: process.env.BASE_URL || "https://staging.navryt.com",
+    baseURL: process.env.BASE_URL || "http://localhost:5173",
   },
 });
+

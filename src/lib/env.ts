@@ -51,10 +51,16 @@ export const VITE_BASE_URL = (() => {
     console.warn(`VITE_BASE_URL is not set; using '${origin}'.`);
   }
 
-  if (import.meta.env.PROD && sanitized !== "https://www.navryt.com") {
-    console.warn(
-      `VITE_BASE_URL is '${rawUrl}', expected 'https://www.navryt.com'.`
-    );
+  if (import.meta.env.PROD) {
+    const expectedProdOrigins = new Set([
+      "https://navryt.com",
+      "https://www.navryt.com",
+    ]);
+    if (!expectedProdOrigins.has(sanitized)) {
+      console.warn(
+        `VITE_BASE_URL is '${rawUrl}', expected one of ${Array.from(expectedProdOrigins).join(', ')}.`
+      );
+    }
   }
 
   return sanitized;
